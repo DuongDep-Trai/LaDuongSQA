@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Quiz - K-Learn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="page active" id="page-quiz" style="display:grid; gap:24px;">
+        <header class="page-header">
+            <div>
+                <h2 class="page-title">Quiz tong hop</h2>
+                <p class="page-subtitle">Ngan hang cau hoi duoc tao o backend va dua vao Thymeleaf, khong con dung mock state tu app.js.</p>
+            </div>
+        </header>
+
+        <section id="quizSetup" class="card" style="padding:24px; border-radius:22px; background:#fff;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px;">
+                <button type="button" class="btn btn-secondary" onclick="startQuiz('vocab')">Tu vung</button>
+                <button type="button" class="btn btn-secondary" onclick="startQuiz('hangul')">Hangul</button>
+                <button type="button" class="btn btn-secondary" onclick="startQuiz('listening')">Listening</button>
+                <button type="button" class="btn btn-secondary" onclick="startQuiz('grammar')">Ngu phap</button>
+                <button type="button" class="btn btn-primary" onclick="startQuiz('mixed')">Tong hop</button>
+            </div>
+        </section>
+
+        <section id="quizInProgress" class="card" style="padding:24px; border-radius:22px; background:#fff; display:none;">
+            <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+                <strong id="quizQuestionNum">Cau 1/10</strong>
+                <strong id="quizScore">Diem: 0</strong>
+            </div>
+            <div style="height:10px; border-radius:999px; background:#e2e8f0; margin-bottom:20px;">
+                <div id="quizProgressBar" style="height:100%; width:10%; border-radius:999px; background:linear-gradient(90deg,#2563eb,#14b8a6);"></div>
+            </div>
+            <div id="quizQuestion" style="display:grid; gap:18px;">
+                <div id="quizQText" style="font-size:26px; font-weight:700;"></div>
+                <div id="quizQAudio" style="display:none;">
+                    <button type="button" class="btn btn-secondary" onclick="playQuizAudio()">Nghe cau hoi</button>
+                </div>
+            </div>
+            <div id="quizAnswers" style="display:grid; gap:12px; margin-top:20px;"></div>
+            <div id="quizResult" style="display:none; margin-top:20px; padding:18px; border-radius:16px; background:#f8fafc;">
+                <div id="quizResultIcon" style="font-size:26px; font-weight:800;"></div>
+                <div id="quizResultText" style="margin-top:8px;"></div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:20px;">
+                <button id="quizNextBtn" type="button" class="btn btn-primary" onclick="nextQuizQuestion()" style="display:none;">Cau tiep</button>
+            </div>
+        </section>
+
+        <section id="quizSummary" class="card" style="padding:32px; border-radius:22px; background:#fff; display:none; text-align:center;">
+            <h3 style="margin-top:0;">Hoan thanh quiz</h3>
+            <div style="width:140px; height:140px; margin:20px auto; position:relative;">
+                <svg viewBox="0 0 120 120" style="width:100%; height:100%;">
+                    <circle cx="60" cy="60" r="54" stroke="#e2e8f0" stroke-width="8" fill="none"></circle>
+                    <circle id="scoreCircle" cx="60" cy="60" r="54" stroke="#2563eb" stroke-width="8" fill="none" stroke-dasharray="339.292" stroke-dashoffset="339.292" stroke-linecap="round" transform="rotate(-90 60 60)"></circle>
+                </svg>
+                <div id="qsScoreText" style="position:absolute; inset:0; display:grid; place-items:center; font-size:28px; font-weight:800;">0%</div>
+            </div>
+            <p id="qsDetail" style="color:#64748b;">0/0 cau dung</p>
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:20px;">
+                <button type="button" class="btn btn-primary" onclick="restartQuiz()">Lam lai</button>
+                <button type="button" class="btn btn-secondary" onclick="backToQuizSetup()">Quay lai</button>
+            </div>
+        </section>
+    </section>
+</div>
+
+<th:block layout:fragment="pageScripts">
+    <script th:inline="javascript">
+        window.KLEARN_QUIZ_BANK = JSON.parse(/*[[${quizDataJson}]]*/ '{}');
+    </script>
+    <script th:src="@{/js/pages/quiz-page.js}" defer></script>
+</th:block>
+</body>
+</html>

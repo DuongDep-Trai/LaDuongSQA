@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Dashboard - K-Learn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="page active" id="page-dashboard" style="display:grid; gap:24px;">
+        <header class="card" style="padding:28px; border-radius:24px; background:linear-gradient(135deg,#0f172a,#1e293b); color:#fff;">
+            <div style="display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:flex-start;">
+                <div>
+                    <p style="margin:0 0 10px; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#93c5fd;">Spring Boot + Thymeleaf Dashboard</p>
+                    <h2 style="margin:0; font-size:34px; line-height:1.2;">
+                        Xin chao,
+                        <span th:text="${user != null ? user.name : 'hoc vien'}">hoc vien</span>
+                    </h2>
+                    <p style="margin:12px 0 0; color:rgba(255,255,255,.72); max-width:720px;">
+                        Trang nay da duoc render tu Spring MVC. So lieu va noi dung deu den tu backend thay vi duoc bootstrap boi app.js.
+                    </p>
+                </div>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <div style="padding:14px 18px; border-radius:18px; background:rgba(255,255,255,.1); min-width:140px;">
+                        <div style="font-size:13px; color:rgba(255,255,255,.72);">Streak</div>
+                        <div style="font-size:28px; font-weight:800;" th:text="${user != null ? user.streakCount : 0}">0</div>
+                    </div>
+                    <div style="padding:14px 18px; border-radius:18px; background:rgba(255,255,255,.1); min-width:140px;">
+                        <div style="font-size:13px; color:rgba(255,255,255,.72);">Tong XP</div>
+                        <div style="font-size:28px; font-weight:800;" th:text="${user != null ? user.totalXp : 0}">0</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px;">
+            <article class="card" style="padding:22px; border-radius:20px; background:#fff;">
+                <div style="font-size:13px; color:#64748b;">Tu da hoc</div>
+                <div style="font-size:32px; font-weight:800; color:#1d4ed8;" th:text="${wordsLearned}">0</div>
+            </article>
+            <article class="card" style="padding:22px; border-radius:20px; background:#fff;">
+                <div style="font-size:13px; color:#64748b;">Bai hoan thanh</div>
+                <div style="font-size:32px; font-weight:800; color:#059669;" th:text="${completedLessons}">0</div>
+            </article>
+            <article class="card" style="padding:22px; border-radius:20px; background:#fff;">
+                <div style="font-size:13px; color:#64748b;">Diem trung binh</div>
+                <div style="font-size:32px; font-weight:800; color:#d97706;" th:text="${averageScore + '%'}">0%</div>
+            </article>
+            <article class="card" style="padding:22px; border-radius:20px; background:#fff;">
+                <div style="font-size:13px; color:#64748b;">Cap hien tai</div>
+                <div style="font-size:32px; font-weight:800; color:#7c3aed;" th:text="${user != null ? user.currentLevel : 1}">1</div>
+            </article>
+        </section>
+
+        <section style="display:grid; grid-template-columns:minmax(260px,320px) minmax(0,1fr); gap:24px;">
+            <article class="card" style="padding:24px; border-radius:22px; background:#fff;">
+                <div style="font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:#94a3b8;">Word of the day</div>
+                <div th:if="${dailyWord != null}" style="margin-top:18px; display:grid; gap:10px;">
+                    <div style="font-size:44px; font-weight:800;" th:text="${dailyWord.kr}">사랑</div>
+                    <div style="font-size:18px; color:#2563eb;" th:text="${dailyWord.roman}">sarang</div>
+                    <div style="font-size:22px; font-weight:700; color:#0f172a;" th:text="${dailyWord.vi}">Tinh yeu</div>
+                    <button type="button" class="btn btn-secondary" th:attr="onclick=|speakKorean('${dailyWord.kr}')|" style="margin-top:8px;">Nghe phat am</button>
+                </div>
+                <div th:if="${dailyWord == null}" style="margin-top:18px; color:#64748b;">
+                    Chua co du lieu tu vung de hien thi.
+                </div>
+            </article>
+
+            <article class="card" style="padding:24px; border-radius:22px; background:#fff; display:grid; gap:18px;">
+                <div>
+                    <div style="font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:#94a3b8;">Tien do ky nang</div>
+                    <h3 style="margin:8px 0 0; font-size:24px;">Tong quan hoc tap</h3>
+                </div>
+
+                <div style="display:grid; gap:14px;">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span>Hoan thanh lo trinh</span><strong th:text="${lessonCompletionPct + '%'}">0%</strong></div>
+                        <div style="height:10px; border-radius:999px; background:#e2e8f0;"><div style="height:100%; border-radius:999px; background:#2563eb;" th:style="'width:' + ${lessonCompletionPct} + '%'"></div></div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span>Hangul</span><strong th:text="${hangulPct + '%'}">0%</strong></div>
+                        <div style="height:10px; border-radius:999px; background:#e2e8f0;"><div style="height:100%; border-radius:999px; background:#3b82f6;" th:style="'width:' + ${hangulPct} + '%'"></div></div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span>Tu vung</span><strong th:text="${vocabPct + '%'}">0%</strong></div>
+                        <div style="height:10px; border-radius:999px; background:#e2e8f0;"><div style="height:100%; border-radius:999px; background:#10b981;" th:style="'width:' + ${vocabPct} + '%'"></div></div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span>Ngu phap</span><strong th:text="${grammarPct + '%'}">0%</strong></div>
+                        <div style="height:10px; border-radius:999px; background:#e2e8f0;"><div style="height:100%; border-radius:999px; background:#8b5cf6;" th:style="'width:' + ${grammarPct} + '%'"></div></div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span>Listening</span><strong th:text="${listeningPct + '%'}">0%</strong></div>
+                        <div style="height:10px; border-radius:999px; background:#e2e8f0;"><div style="height:100%; border-radius:999px; background:#f59e0b;" th:style="'width:' + ${listeningPct} + '%'"></div></div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span>Reading</span><strong th:text="${readingPct + '%'}">0%</strong></div>
+                        <div style="height:10px; border-radius:999px; background:#e2e8f0;"><div style="height:100%; border-radius:999px; background:#14b8a6;" th:style="'width:' + ${readingPct} + '%'"></div></div>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </section>
+</div>
+</body>
+</html>

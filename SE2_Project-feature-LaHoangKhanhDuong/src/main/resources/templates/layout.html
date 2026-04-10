@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Learn</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/dark-mode.css}">
+    <th:block layout:fragment="pageStyles"></th:block>
+</head>
+<body>
+<div class="app-wrapper" style="display:contents;">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">KR</span>
+                <h1 class="logo-text">K-Learn</h1>
+            </div>
+            <p class="logo-subtitle">Spring Boot + Thymeleaf</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a class="nav-link" th:href="@{/dashboard}" th:classappend="${currentPage == 'dashboard'} ? ' active'">Dashboard</a></li>
+                <li><a class="nav-link" th:href="@{/courses}" th:classappend="${currentPage == 'courses'} ? ' active'">Khoa hoc</a></li>
+                <li><a class="nav-link" th:href="@{/flashcards}" th:classappend="${currentPage == 'flashcards'} ? ' active'">Flashcards</a></li>
+                <li><a class="nav-link" th:href="@{/quiz}" th:classappend="${currentPage == 'quiz'} ? ' active'">Quiz</a></li>
+                <li><a class="nav-link" th:href="@{/leaderboard}" th:classappend="${currentPage == 'leaderboard'} ? ' active'">Leaderboard</a></li>
+                <li><a class="nav-link" th:href="@{/roadmap}" th:classappend="${currentPage == 'roadmap'} ? ' active'">Roadmap</a></li>
+                <li><a class="nav-link" th:href="@{/studyroom}" th:classappend="${currentPage == 'studyroom'} ? ' active'">Study Room</a></li>
+                <li><a class="nav-link" th:href="@{/profile}" th:classappend="${currentPage == 'profile'} ? ' active'">Profile</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <header class="top-header" id="topHeader">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="logo top-header-logo">
+            <span class="logo-icon">KR</span>
+            <h1 class="logo-text">K-Learn</h1>
+        </div>
+
+        <div style="margin-left:auto; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="header-streak" id="headerStreak">🔥 <span id="headerStreakCount" th:text="${user != null ? user.streakCount : 0}">0</span></div>
+
+            <button id="theme-toggle" type="button" onclick="toggleDarkMode()" class="btn btn-secondary" style="padding:8px 12px;">Theme</button>
+
+            <div class="header-user" id="headerUser">
+                <div class="header-avatar-wrap" id="headerAvatarWrap" onclick="toggleProfileDropdown()">
+                    <div class="header-avatar" th:text="${user != null ? user.name.substring(0,1).toUpperCase() : 'U'}">U</div>
+                </div>
+                <div class="profile-dropdown" id="profileDropdown" style="display:none;">
+                    <div class="profile-dropdown-header">
+                        <div class="profile-dropdown-avatar" th:text="${user != null ? user.name.substring(0,1).toUpperCase() : 'U'}">U</div>
+                        <div class="profile-dropdown-info">
+                            <span class="profile-dropdown-name" th:text="${user != null ? user.name : 'Hoc vien'}">Hoc vien</span>
+                            <span class="profile-dropdown-email" th:text="${user != null ? user.email : ''}">email@example.com</span>
+                        </div>
+                    </div>
+                    <div class="profile-dropdown-divider"></div>
+                    <div class="profile-dropdown-level">
+                        <span>Level</span>
+                        <span th:text="${user != null ? user.currentLevel : 1}">1</span>
+                    </div>
+                    <div class="profile-dropdown-divider"></div>
+                    <button class="profile-dropdown-logout" onclick="handleLogout()">Dang xuat</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="modal-overlay" id="logoutModal" style="display:none; z-index: 999;">
+        <div class="modal-content room-modal" style="max-width: 400px; text-align: center;">
+            <button class="close-btn" onclick="closeLogoutModal()" aria-label="Dong">&times;</button>
+            <h3 class="room-modal-title">Xac nhan dang xuat</h3>
+            <p style="color:var(--text-secondary); margin-bottom:24px;">Ban co chac chan muon dang xuat khong?</p>
+            <div style="display:flex; gap:12px; justify-content:center;">
+                <button class="btn btn-secondary" onclick="closeLogoutModal()" style="flex:1;">Huy</button>
+                <a th:href="@{/auth/logout}" class="btn btn-danger" style="flex:1; text-decoration:none;" onclick="document.getElementById('logoutForm').submit(); return false;">Dang xuat</a>
+            </div>
+        </div>
+    </div>
+    <form id="logoutForm" th:action="@{/auth/logout}" method="get" style="display:none;"></form>
+
+    <main class="main-content" id="mainContent">
+        <div layout:fragment="content"></div>
+    </main>
+
+    <div class="toast-container" id="toastContainer"></div>
+</div>
+
+<script th:inline="javascript">
+    window.KLEARN_INITIAL_THEME = /*[[${user != null ? user.theme : 'light'}]]*/ 'light';
+</script>
+<script th:src="@{/js/dark-mode.js}" defer></script>
+<script th:src="@{/js/ui/sidebar.js}" defer></script>
+<script th:src="@{/js/ui/toast.js}" defer></script>
+<script th:src="@{/js/ui/profile.js}" defer></script>
+<script th:src="@{/js/utils.js}" defer></script>
+<script th:src="@{/js/state.js}" defer></script>
+<th:block layout:fragment="pageScripts"></th:block>
+</body>
+</html>
